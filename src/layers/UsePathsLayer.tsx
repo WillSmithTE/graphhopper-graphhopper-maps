@@ -22,18 +22,19 @@ export default function usePathsLayer(map: Map, paths: Path[], selectedPath: Pat
     const [showPaths, setShowPaths] = useState(true)
     useEffect(() => {
         removeCurrentPathLayers(map)
-        if (showPaths) {
-            addUnselectedPathsLayer(
-                map,
-                paths.filter(p => p != selectedPath),
-            )
-            addSelectedPathsLayer(map, selectedPath)
-            addAccessNetworkLayer(map, selectedPath, queryPoints)
-        }
+        addUnselectedPathsLayer(
+            map,
+            paths.filter(p => p != selectedPath),
+        )
+        addSelectedPathsLayer(map, selectedPath)
+        addAccessNetworkLayer(map, selectedPath, queryPoints)
         return () => {
             removeCurrentPathLayers(map)
         }
-    }, [map, paths, selectedPath, showPaths])
+    }, [map, paths, selectedPath])
+    useEffect(() => {
+        setPathLayersVisible(map, showPaths)
+    }, [map, showPaths])
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'h') setShowPaths(false)
@@ -62,6 +63,13 @@ function removeCurrentPathLayers(map: Map) {
         .getArray()
         .filter(l => l.get(pathsLayerKey) || l.get(selectedPathLayerKey) || l.get(accessNetworkLayerKey))
         .forEach(l => map.removeLayer(l))
+}
+
+function setPathLayersVisible(map: Map, visible: boolean) {
+    map.getLayers()
+        .getArray()
+        .filter(l => l.get(pathsLayerKey) || l.get(selectedPathLayerKey) || l.get(accessNetworkLayerKey))
+        .forEach(l => l.setVisible(visible))
 }
 
 function addUnselectedPathsLayer(map: Map, paths: Path[]) {
